@@ -1,6 +1,6 @@
 services:
   mysql:
-    image: mysql:8.4
+    image: docker.arvancloud.ir/mysql:8.4
     container_name: azki-reservation-mysql
     restart: unless-stopped
     environment:
@@ -13,14 +13,7 @@ services:
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
-      test:
-        - CMD
-        - mysqladmin
-        - ping
-        - -h
-        - localhost
-        - -uroot
-        - -proot_password
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot_password" ]
       interval: 5s
       timeout: 5s
       retries: 10
