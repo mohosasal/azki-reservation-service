@@ -6,6 +6,8 @@ import com.example.azkireservationservice.reservation.application.port.out.Avail
 import com.example.azkireservationservice.reservation.application.port.out.ReservationRepository;
 import com.example.azkireservationservice.reservation.domain.model.AvailableSlot;
 import com.example.azkireservationservice.reservation.domain.model.Reservation;
+import com.example.azkireservationservice.reservation.domain.model.exception.NoAvailableSlotException;
+import com.example.azkireservationservice.reservation.domain.model.exception.ReservationNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,9 +29,7 @@ public class ReservationService implements ReserveSlotUseCase, CancelReservation
     public Reservation reserveNearestSlot(Long userId, LocalDateTime referenceTime) {
         AvailableSlot slotToBeReserved = availableSlotRepository
             .findNearestAvailableSlotForUpdate(referenceTime)
-            .orElseThrow(
-                () -> new IllegalStateException("there is no available slot to reserve")
-            );
+            .orElseThrow(NoAvailableSlotException::new);
         availableSlotRepository.markReserved(slotToBeReserved.id());
         return reservationRepository.saveActiveReservation(userId, slotToBeReserved.id());
     }
@@ -40,7 +40,7 @@ public class ReservationService implements ReserveSlotUseCase, CancelReservation
         Reservation reservationToBeCancelled = reservationRepository
             .findActiveReservationById(reservationId)
             .orElseThrow(
-                () -> new IllegalStateException("there is no active reservation")
+                () -> new ReservationNotFoundException(reservationId)
             );
         reservationRepository.cancelReservation(reservationId);
         availableSlotRepository.markAvailable(reservationToBeCancelled.slotId());
