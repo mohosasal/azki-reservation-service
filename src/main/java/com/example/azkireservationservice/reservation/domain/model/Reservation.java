@@ -10,4 +10,10 @@ public record Reservation(
     LocalDateTime createdAt,
     LocalDateTime cancelledAt
 ) {
+    public boolean isCancelled() {
+        return status == ReservationStatus.CANCELLED;
+    }
+    public boolean isActive() {
+        return status == ReservationStatus.ACTIVE;
+    }
 }
