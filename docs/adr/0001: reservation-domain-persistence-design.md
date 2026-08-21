@@ -67,8 +67,6 @@ this is a connection between a user and slot
 the important point is doint operations in one transaction with accurate attomicity and isolation configs
 ## Persistence Descisions
 
-### 1.Engine
-
   - The project Definition Clearly says using H2 or mysql.
 We will use H2 for test environment Only because H2 does not shows
 production behaviors like concurrency , row locking and ...
