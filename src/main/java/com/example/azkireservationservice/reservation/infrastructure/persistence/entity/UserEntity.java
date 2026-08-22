@@ -15,8 +15,8 @@ public class UserEntity {
     private String password;
     private String email;
 
-    @Column(name = "create_at")
-    private LocalDateTime createAt;
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
 
     public Long getId() {
         return id;

@@ -8,5 +8,5 @@ import java.util.Optional;
 public interface AvailableSlotRepository {
     void markReserved(Long slotId);
     void markAvailable(Long slotId);
-    Optional<Reservation> findNearestAvailableSlotForUpdate(LocalDateTime referenceTime);
+    Optional<AvailableSlotRepository> findNearestAvailableSlotForUpdate(LocalDateTime referenceTime);
 }

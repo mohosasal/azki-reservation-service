@@ -9,7 +9,7 @@ public record AvailableSlot(
     boolean reserved
 ) {
     public boolean isAvailable() {
-        return reserved;
+        return !reserved;
     }
     public AvailableSlot {
         if(!endTime.isAfter(startTime)){

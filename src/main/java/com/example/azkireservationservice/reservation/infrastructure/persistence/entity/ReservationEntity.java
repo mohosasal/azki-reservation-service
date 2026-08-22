@@ -19,7 +19,7 @@ public class ReservationEntity {
     private Long slotId;
 
     @Enumerated(EnumType.STRING)
-    private ReservationStatusEntity reservationStatus;
+    private ReservationStatusEntity status;
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;
@@ -31,7 +31,7 @@ public class ReservationEntity {
     public ReservationEntity(Long userId, Long slotId, ReservationStatusEntity reservationStatus){
         this.userId = userId;
         this.slotId = slotId;
-        this.reservationStatus = reservationStatus;
+        this.status = reservationStatus;
     }
     public Long getId() {
         return id;
@@ -43,7 +43,7 @@ public class ReservationEntity {
         return slotId;
     }
     public ReservationStatusEntity getReservationStatus() {
-        return reservationStatus;
+        return status;
     }
     public LocalDateTime getCreatedAt() {
         return createdAt;
@@ -52,7 +52,7 @@ public class ReservationEntity {
         return cancelledAt;
     }
     public void cancel(LocalDateTime cancelledAt) {
-        this.reservationStatus = ReservationStatusEntity.CANCELLED;
+        this.status = ReservationStatusEntity.CANCELLED;
         this.cancelledAt = cancelledAt;
     }
 
