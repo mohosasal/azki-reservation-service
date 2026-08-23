@@ -1,6 +1,8 @@
 package com.example.azkireservationservice.reservation.infrastructure.persistence.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.Generated;
+import org.hibernate.generator.EventType;
 
 import java.time.LocalDateTime;
 
@@ -21,8 +23,8 @@ public class ReservationEntity {
     @Column(name = "status")
     private ReservationStatusEntity status;
 
-    @Column(name = "created_at")
-    private LocalDateTime createdAt;
+    @Generated(event = EventType.INSERT)
+    @Column(name = "created_at", insertable = false, updatable = false)    private LocalDateTime createdAt;
 
     @Column(name = "cancelled_at")
     private LocalDateTime cancelledAt;
