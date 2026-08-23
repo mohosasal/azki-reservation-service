@@ -47,7 +47,7 @@ class ReservationControllerTest {
                 null
             ));
 
-        mvc.perform(post("/api/reserve")
+        mvc.perform(post("/api/reservations")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                             {
@@ -68,7 +68,7 @@ class ReservationControllerTest {
         when(reserveSlotUseCase.reserveNearestSlot(1L, referenceTime))
             .thenThrow(new NoAvailableSlotException());
 
-        mvc.perform(post("/api/reserve")
+        mvc.perform(post("/api/reservations")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                             {
@@ -81,7 +81,7 @@ class ReservationControllerTest {
 
     @Test
     void cancelReservation() throws Exception {
-        mvc.perform(delete("/api/reserve/10"))
+        mvc.perform(delete("/api/reservations/10"))
             .andExpect(status().isNoContent());
     }
 
@@ -91,7 +91,7 @@ class ReservationControllerTest {
             .when(cancelReservationUseCase)
             .cancelReservation(10L);
 
-        mvc.perform(delete("/api/reserve/10"))
+        mvc.perform(delete("/api/reservations/10"))
             .andExpect(status().isNotFound());
     }
 }

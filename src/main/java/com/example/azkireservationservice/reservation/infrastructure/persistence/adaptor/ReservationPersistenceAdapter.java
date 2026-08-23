@@ -5,6 +5,7 @@ import com.example.azkireservationservice.reservation.domain.model.Reservation;
 import com.example.azkireservationservice.reservation.domain.model.ReservationStatus;
 import com.example.azkireservationservice.reservation.infrastructure.persistence.entity.ReservationEntity;
 import com.example.azkireservationservice.reservation.infrastructure.persistence.entity.ReservationStatusEntity;
+import com.example.azkireservationservice.reservation.infrastructure.persistence.mapper.ReservationPersistenceMapper;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
@@ -14,11 +15,13 @@ import java.util.Optional;
 public class ReservationPersistenceAdapter implements ReservationRepository {
 
     private final com.example.azkireservationservice.reservation.infrastructure.persistence.repository.ReservationRepository reservationRepository;
+    private final ReservationPersistenceMapper mapper;
 
     public ReservationPersistenceAdapter(
-        com.example.azkireservationservice.reservation.infrastructure.persistence.repository.ReservationRepository reservationRepository
+        com.example.azkireservationservice.reservation.infrastructure.persistence.repository.ReservationRepository reservationRepository, ReservationPersistenceMapper mapper
     ) {
         this.reservationRepository = reservationRepository;
+        this.mapper = mapper;
     }
 
     @Override
@@ -28,14 +31,14 @@ public class ReservationPersistenceAdapter implements ReservationRepository {
             slotId,
             ReservationStatusEntity.ACTIVE
         );
-        return toDomain(reservationRepository.save(reservationEntity));
+        return mapper.toDomain(reservationRepository.save(reservationEntity));
     }
 
     @Override
     public Optional<Reservation> findActiveReservationById(Long reservationId) {
         return reservationRepository
             .findByIdAndStatus(reservationId, ReservationStatusEntity.ACTIVE)
-            .map(this::toDomain);
+            .map(mapper::toDomain);
     }
 
     @Override
@@ -46,16 +49,5 @@ public class ReservationPersistenceAdapter implements ReservationRepository {
 
         reservationEntity.cancel(LocalDateTime.now());
         reservationRepository.save(reservationEntity);
-    }
-
-    private Reservation toDomain(ReservationEntity reservationEntity) {
-        return new Reservation(
-            reservationEntity.getId(),
-            reservationEntity.getUserId(),
-            reservationEntity.getSlotId(),
-            ReservationStatus.valueOf(reservationEntity.getReservationStatus().name()),
-            reservationEntity.getCreatedAt(),
-            reservationEntity.getCancelledAt()
-        );
     }
 }
