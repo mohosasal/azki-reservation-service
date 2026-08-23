@@ -1,0 +1,36 @@
+package com.example.azkireservationservice.reservation.api;
+
+import com.example.azkireservationservice.reservation.api.dto.ReserveRequest;
+import com.example.azkireservationservice.reservation.api.dto.ReserveResponse;
+import com.example.azkireservationservice.reservation.application.port.in.CancelReservationUseCase;
+import com.example.azkireservationservice.reservation.application.port.in.ReserveSlotUseCase;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/reserve")
+public class ReservationController {
+
+    private final ReserveSlotUseCase reservationUseCase;
+    private final CancelReservationUseCase cancelReservationUseCase;
+
+    public ReservationController(ReserveSlotUseCase reservationUseCase, CancelReservationUseCase cancelReservationUseCase) {
+        this.reservationUseCase = reservationUseCase;
+        this.cancelReservationUseCase = cancelReservationUseCase;
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public ReserveResponse reserve(@Valid @RequestBody ReserveRequest request) {
+        return ReserveResponse.from(
+            reservationUseCase.reserveNearestSlot(request.userId(), request.referenceTime())
+        );
+    }
+
+    @DeleteMapping("/{reserveId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void cancel(@PathVariable Long reserveId) {
+        cancelReservationUseCase.cancelReservation(reserveId);
+    }
+}

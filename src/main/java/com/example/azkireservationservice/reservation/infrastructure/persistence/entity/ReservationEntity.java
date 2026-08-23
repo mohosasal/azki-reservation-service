@@ -1,6 +1,5 @@
 package com.example.azkireservationservice.reservation.infrastructure.persistence.entity;
 
-import com.example.azkireservationservice.reservation.domain.model.ReservationStatus;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
@@ -19,6 +18,7 @@ public class ReservationEntity {
     private Long slotId;
 
     @Enumerated(EnumType.STRING)
+    @Column(name = "status")
     private ReservationStatusEntity status;
 
     @Column(name = "created_at")
