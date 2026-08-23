@@ -1,4 +1,97 @@
 package com.example.azkireservationservice.reservation.api;
 
-public class ReservationControllerTest {
+import com.example.azkireservationservice.reservation.application.port.in.CancelReservationUseCase;
+import com.example.azkireservationservice.reservation.application.port.in.ReserveSlotUseCase;
+import com.example.azkireservationservice.reservation.domain.model.Reservation;
+import com.example.azkireservationservice.reservation.domain.model.ReservationStatus;
+import com.example.azkireservationservice.reservation.domain.model.exception.NoAvailableSlotException;
+import com.example.azkireservationservice.reservation.domain.model.exception.ReservationNotFoundException;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.time.LocalDateTime;
+
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@WebMvcTest(ReservationController.class)
+class ReservationControllerTest {
+
+    @Autowired
+    private MockMvc mvc;
+
+    @MockitoBean
+    private ReserveSlotUseCase reserveSlotUseCase;
+
+    @MockitoBean
+    private CancelReservationUseCase cancelReservationUseCase;
+
+    @Test
+    void reserveSlot() throws Exception {
+        LocalDateTime referenceTime = LocalDateTime.parse("2024-12-29T09:00:00");
+
+        when(reserveSlotUseCase.reserveNearestSlot(1L, referenceTime))
+            .thenReturn(new Reservation(
+                10L,
+                1L,
+                2L,
+                ReservationStatus.ACTIVE,
+                LocalDateTime.parse("2024-12-29T09:01:00"),
+                null
+            ));
+
+        mvc.perform(post("/api/reserve")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                            {
+                              "userId": 1,
+                              "referenceTime": "2024-12-29T09:00:00"
+                            }
+                            """))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.id").value(10))
+            .andExpect(jsonPath("$.slotId").value(2))
+            .andExpect(jsonPath("$.status").value("ACTIVE"));
+    }
+
+    @Test
+    void noSlotAvailable() throws Exception {
+        LocalDateTime referenceTime = LocalDateTime.parse("2024-12-29T09:00:00");
+
+        when(reserveSlotUseCase.reserveNearestSlot(1L, referenceTime))
+            .thenThrow(new NoAvailableSlotException());
+
+        mvc.perform(post("/api/reserve")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                            {
+                              "userId": 1,
+                              "referenceTime": "2024-12-29T09:00:00"
+                            }
+                            """))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void cancelReservation() throws Exception {
+        mvc.perform(delete("/api/reserve/10"))
+            .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void reservationNotFound() throws Exception {
+        doThrow(new ReservationNotFoundException(10L))
+            .when(cancelReservationUseCase)
+            .cancelReservation(10L);
+
+        mvc.perform(delete("/api/reserve/10"))
+            .andExpect(status().isNotFound());
+    }
 }
