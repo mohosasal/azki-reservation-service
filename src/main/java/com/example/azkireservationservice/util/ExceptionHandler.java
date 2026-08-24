@@ -1,5 +1,6 @@
 package com.example.azkireservationservice.util;
 
+import com.example.azkireservationservice.reservation.api.dto.ApiErrorCode;
 import com.example.azkireservationservice.reservation.api.dto.ErrorResponse;
 import com.example.azkireservationservice.reservation.domain.model.exception.NoAvailableSlotException;
 import com.example.azkireservationservice.reservation.domain.model.exception.ReservationNotFoundException;
@@ -16,11 +17,6 @@ import java.util.List;
 @RestControllerAdvice
 public class ExceptionHandler {
 
-    private static final String NO_AVAILABLE_SLOT = "NO_AVAILABLE_SLOT";
-    private static final String RESERVATION_NOT_FOUND = "RESERVATION_NOT_FOUND";
-    private static final String VALIDATION_ERROR = "VALIDATION_ERROR";
-    private static final String USER_NOT_FOUND = "USER_NOT_FOUND";
-    private static final String INTERNAL_SERVER_ERROR = "INTERNAL_SERVER_ERROR";
 
     @org.springframework.web.bind.annotation.ExceptionHandler(NoAvailableSlotException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
@@ -30,7 +26,7 @@ public class ExceptionHandler {
     ) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
             .body(ErrorResponse.of(
-                NO_AVAILABLE_SLOT,
+                ApiErrorCode.NO_AVAILABLE_SLOT,
                 exception.getMessage(),
                 request.getRequestURI()
             ));
@@ -43,7 +39,7 @@ public class ExceptionHandler {
         HttpServletRequest request) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
             .body(ErrorResponse.of(
-                RESERVATION_NOT_FOUND,
+                ApiErrorCode.RESERVATION_NOT_FOUND,
                 exception.getMessage(),
                 request.getRequestURI()
             ));
@@ -66,7 +62,7 @@ public class ExceptionHandler {
 
         return ResponseEntity.badRequest()
             .body(ErrorResponse.withFields(
-                VALIDATION_ERROR,
+                ApiErrorCode.VALIDATION_ERROR,
                 "validation failed",
                 request.getRequestURI(),
                 fields
@@ -81,7 +77,7 @@ public class ExceptionHandler {
     ) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
             .body(ErrorResponse.of(
-                USER_NOT_FOUND,
+                ApiErrorCode.USER_NOT_FOUND,
                 exception.getMessage(),
                 request.getRequestURI()
             ));
@@ -94,7 +90,7 @@ public class ExceptionHandler {
     ) {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
             .body(ErrorResponse.of(
-                INTERNAL_SERVER_ERROR,
+                ApiErrorCode.INTERNAL_SERVER_ERROR,
                 "unxpected server error",
                 request.getRequestURI()
             ));

@@ -19,17 +19,17 @@ public record ErrorResponse(
     List<FieldError> fields
 
 ) {
-    public static ErrorResponse of(String code, String message, String path) {
-        return new ErrorResponse(code, message, path, OffsetDateTime.now(), List.of());
+    public static ErrorResponse of(ApiErrorCode code, String message, String path) {
+        return new ErrorResponse(code.name(), message, path, OffsetDateTime.now(), List.of());
     }
 
     public static ErrorResponse withFields(
-        String code,
+        ApiErrorCode code,
         String message,
         String path,
         List<FieldError> fields
     ) {
-        return new ErrorResponse(code, message, path, OffsetDateTime.now(), fields);
+        return new ErrorResponse(code.name(), message, path, OffsetDateTime.now(), fields);
     }
 
     public record FieldError(
