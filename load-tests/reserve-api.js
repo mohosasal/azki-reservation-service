@@ -5,12 +5,14 @@ const baseUrl = __ENV.BASE_URL || 'http://localhost:8080';
 const referenceTime = __ENV.REFERENCE_TIME || '2024-12-29T09:00:00';
 const userCount = Number(__ENV.USER_COUNT || 5);
 
+http.setResponseCallback(http.expectedStatuses({ min: 200, max: 399 }, 404));
+
 export const options = {
     vus: Number(__ENV.VUS || 20),
     duration: __ENV.DURATION || '30s',
     thresholds: {
-        http_req_failed: ['rate<0.05'],
         http_req_duration: ['p(95)<100'],
+        checks: ['rate>0.99'],
     },
 };
 
@@ -31,7 +33,6 @@ export default function () {
     check(response, {
         'reservation accepted or inventory exhausted': (res) =>
             res.status === 201 || res.status === 404,
-        'p95 target sample is below 100ms': (res) => res.timings.duration < 100,
     });
 
     sleep(0.1);

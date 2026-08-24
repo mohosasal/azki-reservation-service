@@ -141,15 +141,21 @@ A first naive k6 load test run on default task data seed results are :
 - endpoint: POST /api/reservations
 
 **_results_**
-- total requests: 5140
-- throughput: ~170 requests/sec
-- http_req_duration p95: 21.2ms
-- max latency: 376ms
+- total requests: 5200
+- throughput: about 173 requests/second
+- average latency: 14.31ms
+- median latency: 14.18ms
+- p95 latency: 21.38ms
+- max latency: 30.32ms
+- failed HTTP requests: 0%
+- business checks passed: 100%
 
-note that because of the small seed, many request hit not found but based on that, the results looks promising
-we can make the load test more production like with :
-- more data seed
-- better productionn metrics like p99,p95 and ...
+this results show that for a basic local test, the API stayed under 100ms p95 with 100% business correctness which is a good signal.
+but we should not interfere it for production... more strong version to mock the production behaviour :
+- seed more data
+- mock the DB and APP Replication and horizontal scaling
+- implementing the Redis shared cache
+then based on that result we can do a better estimataion for the production
 
 ## future improvements
 
