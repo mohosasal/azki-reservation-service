@@ -42,12 +42,19 @@ public class ReservationPersistenceAdapter implements ReservationRepository {
     }
 
     @Override
+    public Optional<Reservation> findActiveReservationByIdForUpdate(Long reservationId) {
+        return reservationRepository
+            .findActiveByIdForUpdate(reservationId)
+            .map(mapper::toDomain);
+    }
+
+    @Override
     public void cancelReservation(Long reservationId) {
         ReservationEntity reservationEntity = reservationRepository
-            .findByIdAndStatus(reservationId, ReservationStatusEntity.ACTIVE)
+            .findActiveByIdForUpdate(reservationId)
             .orElseThrow();
 
         reservationEntity.cancel(LocalDateTime.now());
-        reservationRepository.save(reservationEntity);
+        reservationRepository.saveAndFlush(reservationEntity);
     }
 }

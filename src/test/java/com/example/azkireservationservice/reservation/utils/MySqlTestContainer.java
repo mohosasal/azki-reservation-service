@@ -3,14 +3,14 @@ package com.example.azkireservationservice.reservation.utils;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.mysql.MySQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
-@Testcontainers
 public abstract class MySqlTestContainer {
 
-    @Container
-    static final MySQLContainer mysql = new MySQLContainer("mysql:8.4");
+    private static final MySQLContainer mysql = new MySQLContainer("mysql:8.4");
+
+    static {
+        mysql.start();
+    }
 
     @DynamicPropertySource
     static void mysqlProperties(DynamicPropertyRegistry registry) {

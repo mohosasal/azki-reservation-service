@@ -8,10 +8,10 @@ import com.example.azkireservationservice.reservation.domain.model.AvailableSlot
 import com.example.azkireservationservice.reservation.domain.model.Reservation;
 import com.example.azkireservationservice.reservation.domain.model.exception.NoAvailableSlotException;
 import com.example.azkireservationservice.reservation.domain.model.exception.ReservationNotFoundException;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import com.example.azkireservationservice.reservation.application.port.out.UserRepository;
 import com.example.azkireservationservice.reservation.domain.model.exception.UserNotFoundException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 
@@ -46,7 +46,7 @@ public class ReservationService implements ReserveSlotUseCase, CancelReservation
     @Transactional
     public void cancelReservation(Long reservationId) {
         Reservation reservationToBeCancelled = reservationRepository
-            .findActiveReservationById(reservationId)
+            .findActiveReservationByIdForUpdate(reservationId)
             .orElseThrow(
                 () -> new ReservationNotFoundException(reservationId)
             );

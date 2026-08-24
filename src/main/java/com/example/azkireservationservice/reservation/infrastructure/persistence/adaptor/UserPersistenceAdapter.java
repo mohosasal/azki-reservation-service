@@ -1,7 +1,6 @@
 package com.example.azkireservationservice.reservation.infrastructure.persistence.adaptor;
 
 import com.example.azkireservationservice.reservation.application.port.out.UserRepository;
-import com.example.azkireservationservice.reservation.infrastructure.persistence.mapper.SlotPersistenceMapper;
 import com.example.azkireservationservice.reservation.infrastructure.persistence.repository.UserJpaRepository;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Component;

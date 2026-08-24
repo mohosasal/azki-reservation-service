@@ -77,7 +77,7 @@ class ReservationServiceTest {
     void cancelReservation() {
         Reservation reservation = activeReservation(10L, 1L, 3L);
 
-        when(reservationRepository.findActiveReservationById(10L))
+        when(reservationRepository.findActiveReservationByIdForUpdate(10L))
             .thenReturn(Optional.of(reservation));
 
         service.cancelReservation(10L);
@@ -88,7 +88,7 @@ class ReservationServiceTest {
 
     @Test
     void cancelFailsWhenReservationDoesNotExist() {
-        when(reservationRepository.findActiveReservationById(10L))
+        when(reservationRepository.findActiveReservationByIdForUpdate(10L))
             .thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.cancelReservation(10L))
