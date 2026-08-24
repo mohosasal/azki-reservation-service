@@ -58,7 +58,7 @@ class ReservationPersistenceAdapterTest extends MySqlTestContainer {
 
         assertThat(adapter.findActiveReservationById(id)).isPresent();
 
-        adapter.cancelReservation(id);
+        adapter.cancelActiveReservation(id).orElseThrow();
 
         assertThat(adapter.findActiveReservationById(id)).isEmpty();
     }
@@ -67,7 +67,10 @@ class ReservationPersistenceAdapterTest extends MySqlTestContainer {
     void cancelsReservationWithoutDeletingIt() {
         Long id = adapter.saveActiveReservation(1L, 1L).id();
 
-        adapter.cancelReservation(id);
+        Reservation cancelledReservation = adapter.cancelActiveReservation(id).orElseThrow();
+
+        assertThat(cancelledReservation.status()).isEqualTo(ReservationStatus.CANCELLED);
+        assertThat(cancelledReservation.cancelledAt()).isNotNull();
 
         String status = jdbc.queryForObject(
             "SELECT status FROM reservations WHERE id = ?",

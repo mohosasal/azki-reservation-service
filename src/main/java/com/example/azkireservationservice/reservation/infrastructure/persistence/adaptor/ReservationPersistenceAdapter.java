@@ -2,7 +2,6 @@ package com.example.azkireservationservice.reservation.infrastructure.persistenc
 
 import com.example.azkireservationservice.reservation.application.port.out.ReservationRepository;
 import com.example.azkireservationservice.reservation.domain.model.Reservation;
-import com.example.azkireservationservice.reservation.domain.model.ReservationStatus;
 import com.example.azkireservationservice.reservation.infrastructure.persistence.entity.ReservationEntity;
 import com.example.azkireservationservice.reservation.infrastructure.persistence.entity.ReservationStatusEntity;
 import com.example.azkireservationservice.reservation.infrastructure.persistence.mapper.ReservationPersistenceMapper;
@@ -42,19 +41,12 @@ public class ReservationPersistenceAdapter implements ReservationRepository {
     }
 
     @Override
-    public Optional<Reservation> findActiveReservationByIdForUpdate(Long reservationId) {
+    public Optional<Reservation> cancelActiveReservation(Long reservationId) {
         return reservationRepository
             .findActiveByIdForUpdate(reservationId)
-            .map(mapper::toDomain);
-    }
-
-    @Override
-    public void cancelReservation(Long reservationId) {
-        ReservationEntity reservationEntity = reservationRepository
-            .findActiveByIdForUpdate(reservationId)
-            .orElseThrow();
-
-        reservationEntity.cancel(LocalDateTime.now());
-        reservationRepository.saveAndFlush(reservationEntity);
+            .map(reservationEntity -> {
+                reservationEntity.cancel(LocalDateTime.now());
+                return mapper.toDomain(reservationRepository.saveAndFlush(reservationEntity));
+            });
     }
 }

@@ -45,12 +45,11 @@ public class ReservationService implements ReserveSlotUseCase, CancelReservation
     @Override
     @Transactional
     public void cancelReservation(Long reservationId) {
-        Reservation reservationToBeCancelled = reservationRepository
-            .findActiveReservationByIdForUpdate(reservationId)
+        Reservation cancelledReservation = reservationRepository
+            .cancelActiveReservation(reservationId)
             .orElseThrow(
                 () -> new ReservationNotFoundException(reservationId)
             );
-        reservationRepository.cancelReservation(reservationId);
-        availableSlotRepository.markAvailable(reservationToBeCancelled.slotId());
+        availableSlotRepository.markAvailable(cancelledReservation.slotId());
     }
 }

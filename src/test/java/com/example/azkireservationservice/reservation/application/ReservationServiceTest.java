@@ -77,24 +77,24 @@ class ReservationServiceTest {
     void cancelReservation() {
         Reservation reservation = activeReservation(10L, 1L, 3L);
 
-        when(reservationRepository.findActiveReservationByIdForUpdate(10L))
+        when(reservationRepository.cancelActiveReservation(10L))
             .thenReturn(Optional.of(reservation));
 
         service.cancelReservation(10L);
 
-        verify(reservationRepository).cancelReservation(10L);
+        verify(reservationRepository).cancelActiveReservation(10L);
         verify(slotRepository).markAvailable(3L);
     }
 
     @Test
     void cancelFailsWhenReservationDoesNotExist() {
-        when(reservationRepository.findActiveReservationByIdForUpdate(10L))
+        when(reservationRepository.cancelActiveReservation(10L))
             .thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.cancelReservation(10L))
             .isInstanceOf(ReservationNotFoundException.class);
 
-        verify(reservationRepository, never()).cancelReservation(anyLong());
+        verify(reservationRepository).cancelActiveReservation(10L);
         verify(slotRepository, never()).markAvailable(anyLong());
     }
 

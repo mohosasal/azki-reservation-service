@@ -7,6 +7,5 @@ import java.util.Optional;
 public interface ReservationRepository {
     Reservation saveActiveReservation(Long userId, Long slotId);
     Optional<Reservation> findActiveReservationById(Long reservationId);
-    Optional<Reservation> findActiveReservationByIdForUpdate(Long reservationId);
-    void cancelReservation(Long reservationId);
+    Optional<Reservation> cancelActiveReservation(Long reservationId);
 }
