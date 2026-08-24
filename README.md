@@ -32,3 +32,13 @@ docker compose up -d mysql
 
 ## Test
 ./gradlew test
+
+## Load Test
+
+to run the k6 load test :
+
+```bash
+docker compose up -d mysql
+./gradlew bootRun --args='--spring.profiles.active=local'
+BASE_URL=http://localhost:8080 k6 run load-tests/reserve-api.js
+```
