@@ -131,6 +131,26 @@ for example we can do the load test on scenario bellow
 ```
 for now we do it with bare minimul load test
 
+### initial load test result
+
+A first naive k6 load test run on default task data seed results are :
+
+**_config_**
+- virtual users: 20
+- duration: 30s
+- endpoint: POST /api/reservations
+
+**_results_**
+- total requests: 5140
+- throughput: ~170 requests/sec
+- http_req_duration p95: 21.2ms
+- max latency: 376ms
+
+note that because of the small seed, many request hit not found but based on that, the results looks promising
+we can make the load test more production like with :
+- more data seed
+- better productionn metrics like p99,p95 and ...
+
 ## future improvements
 
 - DB partitioning based on slot start time ranges
@@ -138,5 +158,6 @@ for now we do it with bare minimul load test
 - performance monitorings and metrics
 - really carefully designed redis shared cache
 - ...
+
 
 
