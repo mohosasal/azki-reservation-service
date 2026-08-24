@@ -10,6 +10,8 @@ import com.example.azkireservationservice.reservation.domain.model.exception.NoA
 import com.example.azkireservationservice.reservation.domain.model.exception.ReservationNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.example.azkireservationservice.reservation.application.port.out.UserRepository;
+import com.example.azkireservationservice.reservation.domain.model.exception.UserNotFoundException;
 
 import java.time.LocalDateTime;
 
@@ -18,15 +20,21 @@ public class ReservationService implements ReserveSlotUseCase, CancelReservation
 
     private final ReservationRepository reservationRepository;
     private final AvailableSlotRepository  availableSlotRepository;
+    private final UserRepository userRepository;
 
-    public ReservationService(ReservationRepository reservationRepository, AvailableSlotRepository availableSlotRepository) {
+    public ReservationService(ReservationRepository reservationRepository, AvailableSlotRepository availableSlotRepository, UserRepository userRepository) {
         this.reservationRepository = reservationRepository;
         this.availableSlotRepository = availableSlotRepository;
+        this.userRepository = userRepository;
     }
 
     @Override
     @Transactional
     public Reservation reserveNearestSlot(Long userId, LocalDateTime referenceTime) {
+        if (!userRepository.existsById(userId)) {
+            throw new UserNotFoundException(userId);
+        }
+
         AvailableSlot slotToBeReserved = availableSlotRepository
             .findNearestAvailableSlotForUpdate(referenceTime)
             .orElseThrow(NoAvailableSlotException::new);

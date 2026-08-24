@@ -2,12 +2,14 @@ package com.example.azkireservationservice.reservation.application;
 
 import com.example.azkireservationservice.reservation.application.port.out.AvailableSlotRepository;
 import com.example.azkireservationservice.reservation.application.port.out.ReservationRepository;
+import com.example.azkireservationservice.reservation.application.port.out.UserRepository;
 import com.example.azkireservationservice.reservation.application.service.ReservationService;
 import com.example.azkireservationservice.reservation.domain.model.AvailableSlot;
 import com.example.azkireservationservice.reservation.domain.model.Reservation;
 import com.example.azkireservationservice.reservation.domain.model.ReservationStatus;
 import com.example.azkireservationservice.reservation.domain.model.exception.NoAvailableSlotException;
 import com.example.azkireservationservice.reservation.domain.model.exception.ReservationNotFoundException;
+import com.example.azkireservationservice.reservation.domain.model.exception.UserNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -23,17 +25,20 @@ class ReservationServiceTest {
     private AvailableSlotRepository slotRepository;
     private ReservationRepository reservationRepository;
     private ReservationService service;
+    private UserRepository userRepository;
 
     @BeforeEach
     void setUp() {
         slotRepository = mock(AvailableSlotRepository.class);
         reservationRepository = mock(ReservationRepository.class);
-        service = new ReservationService(reservationRepository, slotRepository);
+        userRepository = mock(UserRepository.class);
+        service = new ReservationService(reservationRepository, slotRepository, userRepository);
     }
 
     @Test
     void reserveNearestSlot() {
         LocalDateTime referenceTime = LocalDateTime.parse("2024-12-29T09:00:00");
+        when(userRepository.existsById(1L)).thenReturn(true);
         AvailableSlot slot = slot(1L);
 
         when(slotRepository.findNearestAvailableSlotForUpdate(referenceTime))
@@ -56,6 +61,7 @@ class ReservationServiceTest {
     @Test
     void reserveFailsWhenNoSlotIsAvailable() {
         LocalDateTime referenceTime = LocalDateTime.parse("2024-12-29T09:00:00");
+        when(userRepository.existsById(1L)).thenReturn(true);
 
         when(slotRepository.findNearestAvailableSlotForUpdate(referenceTime))
             .thenReturn(Optional.empty());
@@ -91,6 +97,21 @@ class ReservationServiceTest {
         verify(reservationRepository, never()).cancelReservation(anyLong());
         verify(slotRepository, never()).markAvailable(anyLong());
     }
+
+    @Test
+    void reserveFailsWhenUserDoesNotExist() {
+        LocalDateTime referenceTime = LocalDateTime.parse("2024-12-29T09:00:00");
+
+        when(userRepository.existsById(1L)).thenReturn(false);
+
+        assertThatThrownBy(() -> service.reserveNearestSlot(1L, referenceTime))
+            .isInstanceOf(UserNotFoundException.class);
+
+        verify(slotRepository, never()).findNearestAvailableSlotForUpdate(any());
+        verify(slotRepository, never()).markReserved(anyLong());
+        verify(reservationRepository, never()).saveActiveReservation(anyLong(), anyLong());
+    }
+
 
     private AvailableSlot slot(Long id) {
         return new AvailableSlot(
