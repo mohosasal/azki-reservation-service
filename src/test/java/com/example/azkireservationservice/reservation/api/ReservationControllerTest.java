@@ -94,4 +94,17 @@ class ReservationControllerTest {
         mvc.perform(delete("/api/reservations/10"))
             .andExpect(status().isNotFound());
     }
+
+    @Test
+    void invalidReserveRequest() throws Exception {
+        mvc.perform(post("/api/reservations")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                {
+                  "referenceTime": "2024-12-29T09:00:00"
+                }
+                """))
+            .andExpect(status().isBadRequest());
+    }
+
 }
