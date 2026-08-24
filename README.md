@@ -101,3 +101,9 @@ The included result is a local baseline, not a production capacity guarantee.
 ## Technology
 
 Java 21, Spring Boot, MySQL, Flyway, Testcontainers, Caffeine, OpenAPI, k6 and Docker Compose.
+
+## Not Implemented
+
+- **JWT** is not implemented due to time constraints... it can be done using Spring libraries easily
+- implementing **multithreading** using **ExecutorService** And **CompletableFuture** because of adding so much complexity and side effects that are needed to carefully examined
+
