@@ -1,19 +1,40 @@
 package com.example.azkireservationservice.reservation.api.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.util.List;
 
 
 @Schema(description = "Error response.")
 public record ErrorResponse(
 
+    String code,
+    String path,
+
+
     @Schema(example = "No available slot found")
     String message,
 
-    LocalDateTime timestamp
+    OffsetDateTime timestamp,
+    List<FieldError> fields
+
 ) {
-    public static ErrorResponse of(String message) {
-        return new ErrorResponse(message, LocalDateTime.now());
+    public static ErrorResponse of(String code, String message, String path) {
+        return new ErrorResponse(code, message, path, OffsetDateTime.now(), List.of());
+    }
+
+    public static ErrorResponse withFields(
+        String code,
+        String message,
+        String path,
+        List<FieldError> fields
+    ) {
+        return new ErrorResponse(code, message, path, OffsetDateTime.now(), fields);
+    }
+
+    public record FieldError(
+        String field,
+        String message
+    ) {
     }
 }
