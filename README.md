@@ -15,7 +15,7 @@ Nearest available time slot reservation safely under concurrent requests.
 
 ----->
 
-**more details** on Decisions + reasoning + Nice-to-haves + trade-offs are in **./doc**
+**more details** on Decisions + reasoning + Nice-to-haves + trade-offs are in [technical documentation](#documentation).
 
 ## Architecture
 The project is using [Hexagonal Architecture](https://alistair.cockburn.us/hexagonal-architecture/):
@@ -93,17 +93,20 @@ The included result is a local baseline, not a production capacity guarantee.
 
 ## Documentation
 
-- [Concurrency strategy](docs/0002-reservation-concurrency-strategy.md)
-- [Cache strategy](docs/0003-cache-strategy.md)
-- [Performance notes](docs/0004-performance-and-scalability.md)
-- [Original task](docs/Project%20Description/Task%20Description.pdf)
+- [Reservation Domain And Persistence Design](docs/0001-reservation-domain-persistence-design.md)
+- [Reservation Concurrency Strategy](docs/0002-reservation-concurrency-strategy.md)
+- [Cache Strategy](docs/0003-cache-strategy.md)
+- [Performance And Scalability](docs/0004-performance-and-scalability.md)
+- [Task Description](docs/Project%20Description/Task%20Description.pdf)
 
 ## Technology
 
 Java 21, Spring Boot, MySQL, Flyway, Testcontainers, Caffeine, OpenAPI, k6 and Docker Compose.
 
-## Not Implemented
+## Out Of Scope
 
-- **JWT** is not implemented due to time constraints... it can be done using Spring libraries easily
-- implementing **multithreading** using **ExecutorService** And **CompletableFuture** because of adding so much complexity and side effects that are needed to carefully examined
-
+- JWT-based authentication was not required in this task and was not utilized.
+- Distributed caching was not introduced since the availability of the reservations is mutable and the data should be stored in MySQL.
+- Large production-grade infrastructure like Redis clusters, database replication, etc., was not used.
+- Manual asynchronous processing was not used since the reservation commands should be synchronous.
+- The guarantees of capacity in production require the actual infrastructure and a million-row test dataset.
