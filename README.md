@@ -12,7 +12,10 @@ Nearest available time slot reservation safely under concurrent requests.
 - Mutable slot availability in not cached for correctness
 - existing users are caffeine cached
 - testcontainers are used for precise DB tests
-- more details on Decisions + reasoning + Nice-to-haves + trade-offs are in ./doc folder
+
+----->
+
+**more details** on Decisions + reasoning + Nice-to-haves + trade-offs are in **./doc**
 
 ## Architecture
 The project is using [Hexagonal Architecture](https://alistair.cockburn.us/hexagonal-architecture/):
@@ -90,9 +93,9 @@ The included result is a local baseline, not a production capacity guarantee.
 
 ## Documentation
 
-- [Concurrency strategy](docs/concurrency-strategy.md)
-- [Cache strategy](docs/cache-strategy.md)
-- [Performance notes](docs/performance.md)
+- [Concurrency strategy](docs/0002-reservation-concurrency-strategy.md)
+- [Cache strategy](docs/0003-cache-strategy.md)
+- [Performance notes](docs/0004-performance-and-scalability.md)
 - [Original task](docs/Project%20Description/Task%20Description.pdf)
 
 ## Technology

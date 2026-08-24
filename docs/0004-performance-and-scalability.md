@@ -2,13 +2,13 @@
 
 ## Context
 
-This Project is about a reservation system with many users requesting reservation concurrently with criterias bellow:
+criteria:
 - The API should respond under 100ms under high TPS
 - each DB table has over 1M rows
 - Consistency should be the first concern
 - `POST /api/reservations` is the hot path
 
-In this Document we will explain the steps till now to achive this goal and the step needed further if needed
+In this Document we will explain the steps till now to achieve this goal and the step needed further if needed
 
 ## DB Strategy
 
@@ -91,7 +91,7 @@ at the end of the cache-strategy.md , future Cache implementations are listed
 **_redis level_** : using cluster redis for sharding data and spread the load in case of using shared cache in future
 
 **_DB level_** : using db replication with write on primary read
-based on the situatin , using best read/write strategy, sharding and ...
+based on the situation , using best read/write strategy, sharding and ...
 
 ## Latency Target
 The task mentions always under 100ms response time under high TPS but the metric is not enough
@@ -129,7 +129,7 @@ for example we can do the load test on scenario bellow
 6. verify there are no duplicate active reservations
 7. inspect MySQL slow queries and lock waits
 ```
-for now we do it with bare minimul load test
+for now we do it with bare minimal load test
 
 ### initial load test result
 
@@ -155,13 +155,13 @@ but we should not interfere it for production... more strong version to mock the
 - seed more data
 - mock the DB and APP Replication and horizontal scaling
 - implementing the Redis shared cache
-then based on that result we can do a better estimataion for the production
+then based on that result we can do a better estimation for the production
 
 ## future improvements
 
 - DB partitioning based on slot start time ranges
 - heavy seeded data load test
-- performance monitorings and metrics
+- performance monitoring and metrics
 - really carefully designed redis shared cache
 - ...
 

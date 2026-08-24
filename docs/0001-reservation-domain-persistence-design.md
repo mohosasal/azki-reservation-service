@@ -3,10 +3,10 @@
 ## Context
 
 This Project is about reservation system. In this document we aim to design Domain and its behaviour and constraints
-The system should select the nearest slot for user safely and works correct under certain circumestancs
+The system should select the nearest slot for user safely and works correct under certain circumstances
 many users may try to reserver same slot ... so the system Domain and its rules should make it safe
 
-the persistence layer is derived from those rules and is a infrastructre that forces the state to behave under domain desgin
+the persistence layer is derived from those rules and is a infrastructre that forces the state to behave under domain design
 
 ## Domain Model
 
@@ -109,10 +109,10 @@ for time slots
 
 rules:
   - start_time and end_time are required and start_time < end_time
-  - is_reservered is required with default value false
+  - is_reserved is required with default value false
   - duplicate slots are not allowed
 
-### resevations
+### reservations
 
 relationship between user and slot
 
@@ -129,7 +129,7 @@ statuses:
   - cancelled_at
 
 rules
-  - user_id refrences user.id
+  - user_id references user.id
   - slot_id references available_slots.id
   - only one `ACTIVE` reservation can exist for a slot
   - multiple `CANCELLED` reservations may exist for the same slot because they are historical records
