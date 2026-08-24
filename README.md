@@ -1,44 +1,100 @@
 # Azki Reservation Service
 
 ## Problem
-Nearest available slot reservation under concurrent users.
+Nearest available time slot reservation safely under concurrent requests.
+
+## Key Decisions
+
+- MySQL is the reservation source of truth and consistency
+- Pessimistic lock + skipping locked rows prevent cocurrent request of claiming same slot
+- DB unique constraints preserver the correct state plus proper indexes for read queries
+- Reservation and cancellation requests are transactional for consistency
+- Mutable slot availability in not cached for correctness
+- existing users are caffeine cached
+- testcontainers are used for precise DB tests
+- more details on Decisions + reasoning + Nice-to-haves + trade-offs are in ./doc folder
 
 ## Architecture
-Domain, Application ports/use cases, Infrastructure persistence, API.
+The project is using [Hexagonal Architecture](https://alistair.cockburn.us/hexagonal-architecture/):
+
+```text
+com.azki
+├── config
+├── util
+└── reservation
+    ├── api
+    ├── application
+    ├── domain
+    └── infrastructure
+```
 
 ## API
-POST /api/reservations
-DELETE /api/reservations/{id}
 
-## OpenApi
+### Reserve nearest slot
+
+```http
+POST /api/reservations
+```
+
+```json
+{
+  "userId": 1,
+  "referenceTime": "2024-12-29T09:00:00"
+}
+```
+
+### Cancel reservation
+
+```http
+DELETE /api/reservations/{id}
+```
+
+Swagger UI:
 
 ```text
 http://localhost:8080/swagger-ui/index.html
 ```
 
-## Concurrency Strategy
-Transaction + SELECT FOR UPDATE SKIP LOCKED + unique active slot constraint.
-
-## Database
-MySQL 8.4, Flyway migrations, indexes.
-
-## Performance Notes
-Index on available_slots(is_reserved, start_time, id).
-No cache in reserve decision path because availability is mutable.
-
 ## Run
-docker compose up -d mysql
-./gradlew bootRun --args='--spring.profiles.active=local'
+
+Requirements: Docker and Docker Compose.
+
+```bash
+docker compose up --build
+```
+
+The API starts at:
+
+```text
+http://localhost:8080
+```
 
 ## Test
+
+Docker must be running because integration tests use MySQL Testcontainers.
+
+```bash
 ./gradlew test
+```
 
 ## Load Test
 
-to run the k6 load test :
+[k6](https://grafana.com/docs/k6/latest/using-k6/) is used to generate concurrent HTTP traffic and verify latency thresholds.
+run when app is running.
 
 ```bash
-docker compose up -d mysql
-./gradlew bootRun --args='--spring.profiles.active=local'
 BASE_URL=http://localhost:8080 k6 run load-tests/reserve-api.js
 ```
+
+The included result is a local baseline, not a production capacity guarantee.
+
+## Documentation
+
+- [Concurrency strategy](docs/concurrency-strategy.md)
+- [Cache strategy](docs/cache-strategy.md)
+- [Performance notes](docs/performance.md)
+- [Original task](docs/Project%20Description/Task%20Description.pdf)
+
+## Technology
+
+Java 21, Spring Boot, MySQL, Flyway, Testcontainers, Caffeine, OpenAPI, k6 and Docker Compose.
