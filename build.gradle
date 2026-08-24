@@ -58,16 +58,39 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 jacoco {
-    toolVersion = '0.8.13'
+    toolVersion = '0.8.14'
+}
+
+def jacocoAgentDir = file("${System.getProperty('java.io.tmpdir')}/azki-reservation-jacoco")
+def jacocoAgentFile = file("${jacocoAgentDir}/jacocoagent.jar")
+def jacocoExecFile = layout.buildDirectory.file('jacoco/test.exec')
+
+tasks.register('prepareJacocoAgent', Copy) {
+    from({ zipTree(configurations.jacocoAgent.singleFile) }) {
+        include 'jacocoagent.jar'
+    }
+    into jacocoAgentDir
 }
 
 tasks.named('test') {
     useJUnitPlatform()
-    jacoco.enabled = false
+    javaLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+    maxParallelForks = 1
+    dependsOn tasks.named('prepareJacocoAgent')
+    finalizedBy tasks.named('jacocoTestReport')
+
+    jacoco {
+        enabled = false
+    }
+
+    jvmArgs "-javaagent:${jacocoAgentFile.absolutePath}=destfile=${jacocoExecFile.get().asFile.absolutePath},append=true,inclnolocationclasses=false,dumponexit=true,output=file,jmx=false"
 }
 
 tasks.named('jacocoTestReport') {
     dependsOn tasks.named('test')
+    executionData.setFrom(jacocoExecFile)
 
     reports {
         xml.required = true
@@ -81,6 +104,8 @@ tasks.named('check') {
 }
 
 tasks.named('jacocoTestCoverageVerification') {
+    executionData.setFrom(jacocoExecFile)
+
     violationRules {
         rule {
             limit {
