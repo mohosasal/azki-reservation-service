@@ -5,11 +5,13 @@ import com.example.azkireservationservice.reservation.api.dto.ErrorResponse;
 import com.example.azkireservationservice.reservation.domain.model.exception.NoAvailableSlotException;
 import com.example.azkireservationservice.reservation.domain.model.exception.ReservationNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
 import com.example.azkireservationservice.reservation.domain.model.exception.UserNotFoundException;
 
 import java.util.List;
@@ -17,9 +19,9 @@ import java.util.List;
 @RestControllerAdvice
 public class ExceptionHandler {
 
+    private static final Logger log = LoggerFactory.getLogger(ExceptionHandler.class);
 
     @org.springframework.web.bind.annotation.ExceptionHandler(NoAvailableSlotException.class)
-    @ResponseStatus(HttpStatus.NOT_FOUND)
     public ResponseEntity<ErrorResponse> handleNotAvailableSlot (
         NoAvailableSlotException exception,
         HttpServletRequest request
@@ -33,7 +35,6 @@ public class ExceptionHandler {
     }
 
     @org.springframework.web.bind.annotation.ExceptionHandler(ReservationNotFoundException.class)
-    @ResponseStatus(HttpStatus.NOT_FOUND)
     public ResponseEntity<ErrorResponse> handleReservationNotFound (
         ReservationNotFoundException exception,
         HttpServletRequest request) {
@@ -46,7 +47,6 @@ public class ExceptionHandler {
     }
 
     @org.springframework.web.bind.annotation.ExceptionHandler(MethodArgumentNotValidException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ResponseEntity<ErrorResponse> handleValidation(
         MethodArgumentNotValidException exception,
         HttpServletRequest request)
@@ -69,8 +69,20 @@ public class ExceptionHandler {
             ));
     }
 
+    @org.springframework.web.bind.annotation.ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponse> handleMalformedRequest(
+        HttpMessageNotReadableException exception,
+        HttpServletRequest request
+    ) {
+        return ResponseEntity.badRequest()
+            .body(ErrorResponse.of(
+                ApiErrorCode.MALFORMED_REQUEST,
+                "Malformed request body",
+                request.getRequestURI()
+            ));
+    }
+
     @org.springframework.web.bind.annotation.ExceptionHandler(UserNotFoundException.class)
-    @ResponseStatus(HttpStatus.NOT_FOUND)
     public ResponseEntity<ErrorResponse> handleUserNotFound(
         UserNotFoundException exception,
         HttpServletRequest request
@@ -88,10 +100,12 @@ public class ExceptionHandler {
         Exception exception,
         HttpServletRequest request
     ) {
+        log.error("Unexpected error while handling request {}", request.getRequestURI(), exception);
+
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
             .body(ErrorResponse.of(
                 ApiErrorCode.INTERNAL_SERVER_ERROR,
-                "unxpected server error",
+                "Unexpected server error",
                 request.getRequestURI()
             ));
     }

@@ -78,8 +78,11 @@ class ReservationControllerTest {
                               "userId": 1,
                               "referenceTime": "2024-12-29T09:00:00"
                             }
-                            """))
-            .andExpect(status().isNotFound());
+            """))
+            .andExpect(status().isNotFound())
+            .andExpect(jsonPath("$.code").value("NO_AVAILABLE_SLOT"))
+            .andExpect(jsonPath("$.path").value("/api/reservations"))
+            .andExpect(jsonPath("$.message").value("No slots available for the reservation"));
     }
 
     @Test
@@ -95,7 +98,10 @@ class ReservationControllerTest {
             .cancelReservation(10L);
 
         mvc.perform(delete("/api/reservations/10"))
-            .andExpect(status().isNotFound());
+            .andExpect(status().isNotFound())
+            .andExpect(jsonPath("$.code").value("RESERVATION_NOT_FOUND"))
+            .andExpect(jsonPath("$.path").value("/api/reservations/10"))
+            .andExpect(jsonPath("$.message").value("Reservation with id 10 not found"));
     }
 
     @Test
@@ -106,8 +112,29 @@ class ReservationControllerTest {
                 {
                   "referenceTime": "2024-12-29T09:00:00"
                 }
+            """))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+            .andExpect(jsonPath("$.path").value("/api/reservations"))
+            .andExpect(jsonPath("$.message").value("validation failed"))
+            .andExpect(jsonPath("$.fields[0].field").value("userId"))
+            .andExpect(jsonPath("$.fields[0].message").isNotEmpty());
+    }
+
+    @Test
+    void malformedReserveRequest() throws Exception {
+        mvc.perform(post("/api/reservations")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                {
+                  "userId": 1,
+                  "referenceTime": "not-a-date"
+                }
                 """))
-            .andExpect(status().isBadRequest());
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.code").value("MALFORMED_REQUEST"))
+            .andExpect(jsonPath("$.path").value("/api/reservations"))
+            .andExpect(jsonPath("$.message").value("Malformed request body"));
     }
 
 }

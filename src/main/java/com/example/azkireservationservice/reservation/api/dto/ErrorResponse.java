@@ -20,7 +20,7 @@ public record ErrorResponse(
 
 ) {
     public static ErrorResponse of(ApiErrorCode code, String message, String path) {
-        return new ErrorResponse(code.name(), message, path, OffsetDateTime.now(), List.of());
+        return new ErrorResponse(code.name(), path, message, OffsetDateTime.now(), List.of());
     }
 
     public static ErrorResponse withFields(
@@ -29,7 +29,7 @@ public record ErrorResponse(
         String path,
         List<FieldError> fields
     ) {
-        return new ErrorResponse(code.name(), message, path, OffsetDateTime.now(), fields);
+        return new ErrorResponse(code.name(), path, message, OffsetDateTime.now(), fields);
     }
 
     public record FieldError(
