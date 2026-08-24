@@ -6,6 +6,7 @@ import com.example.azkireservationservice.reservation.domain.model.exception.Res
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 
 @RestControllerAdvice
 public class ExceptionHandler {
@@ -20,6 +21,12 @@ public class ExceptionHandler {
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public ErrorResponse handleReservationNotFound (ReservationNotFoundException exception) {
         return ErrorResponse.of(exception.getMessage());
+    }
+
+    @org.springframework.web.bind.annotation.ExceptionHandler(MethodArgumentNotValidException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponse handleValidation(MethodArgumentNotValidException exception) {
+        return ErrorResponse.of("Invalid request");
     }
 
 
