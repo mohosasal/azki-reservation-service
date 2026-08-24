@@ -10,6 +10,12 @@ Domain, Application ports/use cases, Infrastructure persistence, API.
 POST /api/reservations
 DELETE /api/reservations/{id}
 
+## OpenApi
+
+```text
+http://localhost:8080/swagger-ui/index.html
+```
+
 ## Concurrency Strategy
 Transaction + SELECT FOR UPDATE SKIP LOCKED + unique active slot constraint.
 
