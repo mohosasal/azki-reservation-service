@@ -1,7 +1,9 @@
 package com.example.azkireservationservice.reservation;
 
+import com.example.azkireservationservice.reservation.application.port.in.CancelReservationUseCase;
 import com.example.azkireservationservice.reservation.application.port.in.ReserveSlotUseCase;
 import com.example.azkireservationservice.reservation.domain.model.Reservation;
+import com.example.azkireservationservice.reservation.domain.model.exception.ReservationNotFoundException;
 import com.example.azkireservationservice.reservation.utils.MySqlTestContainer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -28,6 +30,9 @@ class ReservationServiceIntegrationTest extends MySqlTestContainer {
 
     @Autowired
     private ReserveSlotUseCase reserveSlotUseCase;
+
+    @Autowired
+    private CancelReservationUseCase cancelReservationUseCase;
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -92,6 +97,43 @@ class ReservationServiceIntegrationTest extends MySqlTestContainer {
         }
     }
 
+    @Test
+    void onlyOneConcurrentCancellationSucceedsAndTheSlotBecomesAvailable() throws Exception {
+        jdbc.update("UPDATE available_slots SET is_reserved = true WHERE id = 1");
+        jdbc.update("""
+            INSERT INTO reservations (id, user_id, slot_id, status)
+            VALUES (1, 1, 1, 'ACTIVE')
+            """);
+
+        CountDownLatch ready = new CountDownLatch(2);
+        CountDownLatch start = new CountDownLatch(1);
+        var executor = Executors.newFixedThreadPool(2);
+
+        try {
+            Future<Boolean> first = executor.submit(cancelAfterStartSignal(ready, start));
+            Future<Boolean> second = executor.submit(cancelAfterStartSignal(ready, start));
+
+            assertThat(ready.await(2, TimeUnit.SECONDS)).isTrue();
+            start.countDown();
+
+            assertThat(List.of(
+                first.get(5, TimeUnit.SECONDS),
+                second.get(5, TimeUnit.SECONDS)
+            )).containsExactlyInAnyOrder(true, false);
+
+            assertThat(jdbc.queryForObject(
+                "SELECT status FROM reservations WHERE id = 1",
+                String.class
+            )).isEqualTo("CANCELLED");
+            assertThat(jdbc.queryForObject(
+                "SELECT is_reserved FROM available_slots WHERE id = 1",
+                Boolean.class
+            )).isFalse();
+        } finally {
+            executor.shutdownNow();
+        }
+    }
+
     private Callable<Reservation> reserveAfterStartSignal(
         Long userId,
         CountDownLatch ready,
@@ -102,6 +144,23 @@ class ReservationServiceIntegrationTest extends MySqlTestContainer {
             start.await();
 
             return reserveSlotUseCase.reserveNearestSlot(userId, REFERENCE_TIME);
+        };
+    }
+
+    private Callable<Boolean> cancelAfterStartSignal(
+        CountDownLatch ready,
+        CountDownLatch start
+    ) {
+        return () -> {
+            ready.countDown();
+            start.await();
+
+            try {
+                cancelReservationUseCase.cancelReservation(1L);
+                return true;
+            } catch (ReservationNotFoundException exception) {
+                return false;
+            }
         };
     }
 }
